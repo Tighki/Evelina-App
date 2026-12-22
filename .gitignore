@@ -1,0 +1,23 @@
+# Секреты и переменные окружения
+.env
+
+# Локальные данные и портативные утилиты БД
+tools/
+pgdata/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# IDE и временные файлы Word
+.vscode/
+.idea/
+~$*

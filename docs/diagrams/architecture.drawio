@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T00:00:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="arch-diagram" name="Архитектура ИС">
+    <mxGraphModel dx="1100" dy="650" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="client" value="&lt;b&gt;Клиент (Frontend)&lt;/b&gt;&lt;br&gt;Веб-браузер (HTML/JS / React)&lt;br&gt;или Postman" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="backend" value="&lt;b&gt;Сервер (Backend)&lt;/b&gt;&lt;br&gt;Python + FastAPI&lt;br&gt;Auth (JWT/bcrypt) | Tasks | AI Adapter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="380" y="120" width="250" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;База данных&lt;/b&gt;&lt;br&gt;PostgreSQL 16 (SQLAlchemy + psycopg)&lt;br&gt;users | tasks | ai_logs" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="750" y="110" width="210" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="ai" value="&lt;b&gt;Внешний AI API&lt;/b&gt;&lt;br&gt;GigaChat API (Сбер)&lt;br&gt;(модель GigaChat-2, OAuth 2.0)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="380" y="340" width="250" height="95" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="HTTP / JSON (JWT)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=classic;endArrow=classic;strokeWidth=2;fontSize=12;fontStyle=1;fontFamily=Arial;" edge="1" parent="1" source="client" target="backend">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SQL" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=classic;endArrow=classic;strokeWidth=2;fontSize=12;fontStyle=1;fontFamily=Arial;" edge="1" parent="1" source="backend" target="db">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="HTTPS (REST / JSON)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;startArrow=classic;endArrow=classic;strokeWidth=2;fontSize=12;fontStyle=1;fontFamily=Arial;" edge="1" parent="1" source="backend" target="ai">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

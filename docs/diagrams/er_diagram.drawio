@@ -1,0 +1,73 @@
+<mxfile host="app.diagrams.net" modified="2026-12-22T00:00:00.000Z" agent="Antigravity" version="24.0.0">
+  <diagram id="er-diagram" name="ER-диаграмма БД">
+    <mxGraphModel dx="1150" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1050" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="t_users" value="users (Пользователи)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="250" height="148" as="geometry"/>
+        </mxCell>
+        <mxCell id="u1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontStyle=1;fontFamily=Arial;" vertex="1" parent="t_users">
+          <mxGeometry y="32" width="250" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="u2" value="UQ  login : VARCHAR(100)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_users">
+          <mxGeometry y="61" width="250" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="u3" value="      password_hash : VARCHAR(255)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_users">
+          <mxGeometry y="90" width="250" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="u4" value="      role : VARCHAR(30)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_users">
+          <mxGeometry y="119" width="250" height="29" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t_tasks" value="tasks (Производственные задания)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="380" y="75" width="270" height="206" as="geometry"/>
+        </mxCell>
+        <mxCell id="k1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontStyle=1;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="32" width="270" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="k2" value="      title : VARCHAR(200)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="61" width="270" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="k3" value="      description : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="90" width="270" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="k4" value="      status : VARCHAR(30)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="119" width="270" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="k5" value="FK  user_id : INTEGER" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontStyle=2;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="148" width="270" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="k6" value="      created_at : TIMESTAMP" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_tasks">
+          <mxGeometry y="177" width="270" height="29" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="t_logs" value="ai_logs (Журнал ИИ-запросов)" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=32;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;fontFamily=Arial;" vertex="1" parent="1">
+          <mxGeometry x="740" y="90" width="260" height="177" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="PK  id : SERIAL" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontStyle=1;fontFamily=Arial;" vertex="1" parent="t_logs">
+          <mxGeometry y="32" width="260" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="FK  task_id : INTEGER (NULL)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontStyle=2;fontFamily=Arial;" vertex="1" parent="t_logs">
+          <mxGeometry y="61" width="260" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="      prompt : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_logs">
+          <mxGeometry y="90" width="260" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4" value="      response : TEXT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_logs">
+          <mxGeometry y="119" width="260" height="29" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5" value="      created_at : TIMESTAMP" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=middle;spacingLeft=8;fontSize=12;fontFamily=Arial;" vertex="1" parent="t_logs">
+          <mxGeometry y="148" width="260" height="29" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="rel1" value="1 : M" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERmandOne;endArrow=ERmany;strokeWidth=2;fontSize=12;fontStyle=1;fontFamily=Arial;" edge="1" parent="1" source="u1" target="k5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel2" value="1 : M (opt)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=ERzeroToOne;endArrow=ERmany;strokeWidth=2;fontSize=12;fontStyle=1;fontFamily=Arial;" edge="1" parent="1" source="k1" target="l2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ИС планирования производственных заданий</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #059669;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --ai: #7c3aed;
+      --ai-bg: #f5f3ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    header .sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .badge-user { background: #dbeafe; color: #1e40af; }
+    .badge-manager { background: #d1fae5; color: #065f46; }
+    .badge-admin { background: #fee2e2; color: #991b1b; }
+    .badge-planned { background: #e0f2fe; color: #0369a1; }
+    .badge-in_progress { background: #fef3c7; color: #92400e; }
+    .badge-completed { background: #d1fae5; color: #065f46; }
+    .badge-delayed { background: #fee2e2; color: #991b1b; }
+
+    .link-btn {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid #334155;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+    .link-btn:hover { background: #1e293b; color: #fff; }
+
+    .container {
+      max-width: 1180px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #334155;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    button {
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-ai { background: var(--ai); color: #fff; }
+    .btn-ai:hover { background: #6d28d9; }
+    .btn-ghost { background: #e2e8f0; color: #1e293b; }
+    .btn-ghost:hover { background: #cbd5e1; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 5px 10px; font-size: 12px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .auth-wrap { max-width: 440px; margin: 40px auto; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; background: #f1f5f9; color: #475569; }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .alert.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert.ok { display: block; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    .task-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .task-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .task-title { font-weight: 600; font-size: 15px; }
+    .task-desc { font-size: 13px; color: #475569; margin: 0 0 10px; }
+    .task-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .ai-box {
+      background: var(--ai-bg);
+      border: 1px solid #ddd6fe;
+      border-radius: 10px;
+      padding: 14px;
+      white-space: pre-wrap;
+      font-size: 13.5px;
+      color: #1e1b4b;
+      margin-top: 12px;
+      display: none;
+    }
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      font-size: 13px;
+    }
+    .log-item:first-child { border-top: none; }
+    .log-time { font-size: 11px; color: var(--muted); }
+    .log-resp { white-space: pre-wrap; margin-top: 4px; color: #1e293b; }
+    .hidden { display: none !important; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .quick-hint {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ИС планирования производственных заданий АО «Прибой»</h1>
+      <div class="sub">FastAPI • PostgreSQL 16 • JWT / RBAC • GigaChat-2 API</div>
+    </div>
+    <div class="header-actions">
+      <a class="link-btn" href="/docs" target="_blank">Swagger API (/docs)</a>
+      <span id="userBadge" class="hidden"></span>
+      <button id="logoutBtn" class="btn-ghost btn-sm hidden" onclick="logout()">Выйти</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Экран входа / регистрации -->
+    <div id="authSection" class="auth-wrap">
+      <div class="card">
+        <div class="tabs">
+          <button id="tabLogin" class="tab-btn active" onclick="switchAuthTab('login')">Вход</button>
+          <button id="tabReg" class="tab-btn" onclick="switchAuthTab('register')">Регистрация</button>
+        </div>
+        <div id="authAlert" class="alert"></div>
+        <form id="authForm" onsubmit="submitAuth(event)">
+          <label for="loginInput">Логин</label>
+          <input id="loginInput" required minlength="3" placeholder="Например: master или admin" />
+          <label for="passInput">Пароль</label>
+          <input id="passInput" type="password" required minlength="4" placeholder="Введите пароль" />
+          <button id="authSubmitBtn" type="submit" class="btn-primary" style="width:100%">Войти</button>
+        </form>
+        <div class="quick-hint">
+          Демо-аккаунты (созданы автоматически):<br />
+          <div class="row" style="margin-top:8px">
+            <button type="button" class="btn-ghost btn-sm" onclick="quickLogin('master','master123')">Мастер (manager)</button>
+            <button type="button" class="btn-ghost btn-sm" onclick="quickLogin('admin','admin123')">Админ (admin)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Основной интерфейс после входа -->
+    <div id="appSection" class="hidden">
+      <div class="grid-2">
+        <!-- Левая колонка: производственные задания -->
+        <div>
+          <div class="card">
+            <h2>Новое производственное задание</h2>
+            <div id="taskAlert" class="alert"></div>
+            <form onsubmit="createTask(event)">
+              <label for="taskTitle">Название / шифр задания</label>
+              <input id="taskTitle" required placeholder="Например: Сборка пьезокерамического преобразователя ГАС-12" />
+              <label for="taskDesc">Описание, оборудование, сроки</label>
+              <textarea id="taskDesc" required placeholder="Партия, материал, станок, плановый срок и ограничения..."></textarea>
+              <button type="submit" class="btn-primary">Создать задание</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span>Производственные задания</span>
+              <button class="btn-ghost btn-sm" onclick="loadTasks()">Обновить</button>
+            </h2>
+            <div id="tasksList">Загрузка...</div>
+          </div>
+
+          <!-- Блок администратора -->
+          <div id="adminCard" class="card hidden">
+            <h2>
+              <span>Управление пользователями (Admin)</span>
+              <button class="btn-ghost btn-sm" onclick="loadUsers()">Обновить</button>
+            </h2>
+            <div id="usersList">Загрузка...</div>
+          </div>
+        </div>
+
+        <!-- Правая колонка: ИИ-ассистент GigaChat-2 и журнал ai_logs -->
+        <div>
+          <div class="card">
+            <h2>ИИ-анализ задания (GigaChat-2)</h2>
+            <div id="aiAlert" class="alert"></div>
+            <form onsubmit="runAI(event)">
+              <label for="aiTaskId">Привязка к заданию (опционально)</label>
+              <select id="aiTaskId">
+                <option value="">— Без привязки к заданию —</option>
+              </select>
+              <label for="aiText">Текст производственного задания или отчёта</label>
+              <textarea id="aiText" placeholder="Опишите задание, сроки, станок и возможные проблемы...">Изготовить 50 корпусов гидроакустического датчика ГА-14 на токарном станке с ЧПУ к пятнице. В четверг с 10:00 до 14:00 запланировано ТО станка, пьезокерамических элементов на складе пока 35 шт.</textarea>
+              <button id="aiBtn" type="submit" class="btn-ai" style="width:100%">Проанализировать через GigaChat-2</button>
+            </form>
+            <div id="aiResult" class="ai-box"></div>
+          </div>
+
+          <div class="card">
+            <h2>
+              <span>Журнал ИИ-запросов (ai_logs)</span>
+              <button class="btn-ghost btn-sm" onclick="loadLogs()">Обновить</button>
+            </h2>
+            <div id="logsList">Записей пока нет.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_LABELS = {
+      planned: "Запланировано",
+      in_progress: "В работе",
+      completed: "Выполнено",
+      delayed: "Задержка",
+    };
+
+    let authMode = "login";
+    let token = localStorage.getItem("jwt_token") || "";
+    let currentUser = null;
+
+    function showAlert(id, msg, type) {
+      const el = document.getElementById(id);
+      if (!msg) { el.className = "alert"; el.textContent = ""; return; }
+      el.className = "alert " + type;
+      el.textContent = msg;
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById("tabLogin").classList.toggle("active", mode === "login");
+      document.getElementById("tabReg").classList.toggle("active", mode === "register");
+      document.getElementById("authSubmitBtn").textContent = mode === "login" ? "Войти" : "Зарегистрироваться";
+      showAlert("authAlert", "");
+    }
+
+    async function api(path, options = {}) {
+      const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+      if (token) headers["Authorization"] = "Bearer " + token;
+      const res = await fetch(path, { ...options, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || "Ошибка HTTP " + res.status);
+      return data;
+    }
+
+    async function quickLogin(login, password) {
+      switchAuthTab("login");
+      document.getElementById("loginInput").value = login;
+      document.getElementById("passInput").value = password;
+      await doLogin(login, password);
+    }
+
+    async function doLogin(login, password) {
+      showAlert("authAlert", "");
+      try {
+        const data = await api("/api/login", {
+          method: "POST",
+          body: JSON.stringify({ login, password }),
+        });
+        token = data.access_token;
+        localStorage.setItem("jwt_token", token);
+        await initSession();
+      } catch (err) {
+        showAlert("authAlert", err.message, "error");
+      }
+    }
+
+    async function submitAuth(e) {
+      e.preventDefault();
+      const login = document.getElementById("loginInput").value.trim();
+      const password = document.getElementById("passInput").value;
+      if (authMode === "login") {
+        await doLogin(login, password);
+      } else {
+        showAlert("authAlert", "");
+        try {
+          await api("/api/register", {
+            method: "POST",
+            body: JSON.stringify({ login, password }),
+          });
+          showAlert("authAlert", "Регистрация успешна! Выполняем вход...", "ok");
+          await doLogin(login, password);
+        } catch (err) {
+          showAlert("authAlert", err.message, "error");
+        }
+      }
+    }
+
+    function logout() {
+      token = "";
+      currentUser = null;
+      localStorage.removeItem("jwt_token");
+      document.getElementById("authSection").classList.remove("hidden");
+      document.getElementById("appSection").classList.add("hidden");
+      document.getElementById("userBadge").classList.add("hidden");
+      document.getElementById("logoutBtn").classList.add("hidden");
+      document.getElementById("adminCard").classList.add("hidden");
+    }
+
+    async function initSession() {
+      if (!token) return logout();
+      try {
+        currentUser = await api("/api/me");
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("appSection").classList.remove("hidden");
+        const badge = document.getElementById("userBadge");
+        badge.textContent = `${currentUser.login} (${currentUser.role})`;
+        badge.className = `badge badge-${currentUser.role}`;
+        document.getElementById("logoutBtn").classList.remove("hidden");
+
+        await Promise.all([loadTasks(), loadLogs()]);
+        if (currentUser.role === "admin") {
+          document.getElementById("adminCard").classList.remove("hidden");
+          await loadUsers();
+        } else {
+          document.getElementById("adminCard").classList.add("hidden");
+        }
+      } catch {
+        logout();
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function loadTasks() {
+      const container = document.getElementById("tasksList");
+      const select = document.getElementById("aiTaskId");
+      try {
+        const tasks = await api("/api/tasks");
+        select.innerHTML = '<option value="">— Без привязки к заданию —</option>';
+        if (!tasks.length) {
+          container.innerHTML = '<div style="color:#64748b;font-size:13px">Заданий пока нет. Создайте первое задание выше.</div>';
+          return;
+        }
+        const canManage = currentUser.role === "manager" || currentUser.role === "admin";
+        container.innerHTML = tasks.map(t => {
+          select.innerHTML += `<option value="${t.id}">#${t.id} — ${escapeHtml(t.title)}</option>`;
+          const statusControls = canManage ? `
+            <select style="width:auto;margin:0;padding:4px 8px;font-size:12px" onchange="changeStatus(${t.id}, this.value)">
+              ${Object.entries(STATUS_LABELS).map(([k, v]) => `<option value="${k}" ${t.status === k ? "selected" : ""}>${v}</option>`).join("")}
+            </select>` : "";
+          return `
+            <div class="task-item">
+              <div class="task-head">
+                <div class="task-title">#${t.id}. ${escapeHtml(t.title)}</div>
+                <span class="badge badge-${t.status}">${STATUS_LABELS[t.status] || t.status}</span>
+              </div>
+              <p class="task-desc">${escapeHtml(t.description)}</p>
+              <div class="task-meta">
+                <span>Исполнитель ID: ${t.user_id} • ${new Date(t.created_at).toLocaleString("ru-RU")}</span>
+                <div class="row">
+                  <button class="btn-ghost btn-sm" onclick="fillAI(${t.id}, ${JSON.stringify(t.title + '. ' + t.description).replace(/"/g, '&quot;')})">В ИИ-анализ</button>
+                  ${statusControls}
+                </div>
+              </div>
+            </div>`;
+        }).join("");
+      } catch (err) {
+        container.textContent = err.message;
+      }
+    }
+
+    function fillAI(taskId, text) {
+      document.getElementById("aiTaskId").value = String(taskId);
+      document.getElementById("aiText").value = text;
+      document.getElementById("aiText").focus();
+    }
+
+    async function createTask(e) {
+      e.preventDefault();
+      showAlert("taskAlert", "");
+      const title = document.getElementById("taskTitle").value.trim();
+      const description = document.getElementById("taskDesc").value.trim();
+      try {
+        await api("/api/tasks", { method: "POST", body: JSON.stringify({ title, description }) });
+        document.getElementById("taskTitle").value = "";
+        document.getElementById("taskDesc").value = "";
+        showAlert("taskAlert", "Производственное задание добавлено.", "ok");
+        await loadTasks();
+      } catch (err) {
+        showAlert("taskAlert", err.message, "error");
+      }
+    }
+
+    async function changeStatus(taskId, status) {
+      try {
+        await api(`/api/tasks/${taskId}/status`, { method: "PATCH", body: JSON.stringify({ status }) });
+        await loadTasks();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function runAI(e) {
+      e.preventDefault();
+      showAlert("aiAlert", "");
+      const btn = document.getElementById("aiBtn");
+      const box = document.getElementById("aiResult");
+      const text = document.getElementById("aiText").value;
+      const taskVal = document.getElementById("aiTaskId").value;
+      const payload = { text, task_id: taskVal ? Number(taskVal) : null };
+
+      btn.disabled = true;
+      btn.textContent = "Запрос к GigaChat-2...";
+      try {
+        const data = await api("/api/ai/analyze", { method: "POST", body: JSON.stringify(payload) });
+        box.textContent = data.result;
+        box.style.display = "block";
+        showAlert("aiAlert", `Ответ получен и сохранён в ai_logs (ID записи: ${data.log_id})`, "ok");
+        await loadLogs();
+      } catch (err) {
+        showAlert("aiAlert", err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Проанализировать через GigaChat-2";
+      }
+    }
+
+    async function loadLogs() {
+      const container = document.getElementById("logsList");
+      try {
+        const logs = await api("/api/ai/logs");
+        if (!logs.length) {
+          container.innerHTML = '<div style="color:#64748b;font-size:13px">История обращений к ИИ пока пуста.</div>';
+          return;
+        }
+        container.innerHTML = logs.slice(0, 6).map(l => `
+          <div class="log-item">
+            <div class="log-time">Лог #${l.id}${l.task_id ? ` • Задание #${l.task_id}` : ""} • ${new Date(l.created_at).toLocaleString("ru-RU")}</div>
+            <div class="log-resp">${escapeHtml(l.response)}</div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.textContent = err.message;
+      }
+    }
+
+    async function loadUsers() {
+      const container = document.getElementById("usersList");
+      try {
+        const users = await api("/api/users");
+        container.innerHTML = `
+          <table>
+            <thead><tr><th>ID</th><th>Логин</th><th>Роль</th><th></th></tr></thead>
+            <tbody>
+              ${users.map(u => `
+                <tr>
+                  <td>${u.id}</td>
+                  <td>${escapeHtml(u.login)}</td>
+                  <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                  <td>${u.id !== currentUser.id ? `<button class="btn-danger" onclick="deleteUser(${u.id})">Удалить</button>` : ""}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>`;
+      } catch (err) {
+        container.textContent = err.message;
+      }
+    }
+
+    async function deleteUser(id) {
+      if (!confirm("Удалить пользователя #" + id + "?")) return;
+      try {
+        await api(`/api/users/${id}`, { method: "DELETE" });
+        await loadUsers();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    initSession();
+  </script>
+</body>
+</html>
