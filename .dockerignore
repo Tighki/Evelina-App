@@ -1,0 +1,16 @@
+.git
+.env
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+docs
+tests
+tools
+pgdata
+*.db
+*.sqlite
+*.sqlite3
+*.log
+start_all.ps1
